@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>टिक-टैक-टो</title>
+<meta name="claude:search" content="टिक-टैक-टो गेम हिंदी में, कंप्यूटर के साथ खेलिए। आप X हैं और कंप्यूटर O। आसान और कठिन मोड, स्कोर बोर्ड। नॉट्स एंड क्रॉसेज़ जैसा क्लासिक गेम, फ़ोन के लिए।">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#222;--mut:#777;--line:#333;--btn:#e9e4d8;--x:#1a5fd0;--o:#d33;--win:#c9f0d6;--acc:#2a7a4b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--card:#202226;--ink:#eee;--mut:#999;--line:#aaa;--btn:#2c2f35;--x:#7fb0ff;--o:#ff7b7b;--win:#1f4a33;--acc:#58c08a}}
+:root[data-theme="dark"]{--bg:#17181b;--card:#202226;--ink:#eee;--mut:#999;--line:#aaa;--btn:#2c2f35;--x:#7fb0ff;--o:#ff7b7b;--win:#1f4a33;--acc:#58c08a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+:root{padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.w{max-width:400px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 10px;text-align:center}
+.sc{display:flex;gap:8px;margin-bottom:10px}
+.sc div{flex:1;background:var(--card);border-radius:10px;padding:8px;text-align:center;font-size:14px;color:var(--mut)}
+.sc b{display:block;font-size:22px;color:var(--ink)}
+.lv{display:flex;gap:6px;margin-bottom:10px}
+.lv button{flex:1}
+button{font:inherit;border:0;border-radius:10px;background:var(--btn);color:var(--ink);padding:10px 6px;cursor:pointer}
+button.on{background:var(--acc);color:#fff}
+#b{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--line);padding:6px;border-radius:12px;aspect-ratio:1}
+.c{background:var(--card);border:0;border-radius:8px;font-size:clamp(44px,18vw,72px);font-weight:700;padding:0;display:flex;align-items:center;justify-content:center}
+.c.X{color:var(--x)}
+.c.O{color:var(--o)}
+.c.w{background:var(--win)}
+#m{text-align:center;margin:12px 0;font-size:19px;font-weight:600;min-height:28px}
+#nw{width:100%}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>टिक-टैक-टो</h1>
+<div class="sc"><div>आप (X)<b id="a">0</b></div><div>बराबरी<b id="d">0</b></div><div>कंप्यूटर (O)<b id="c">0</b></div></div>
+<div class="lv"><button data-l="e">आसान</button><button data-l="h" class="on">कठिन</button></div>
+<div id="b"></div>
+<div id="m">आपकी बारी</div>
+<button id="nw">नया राउंड</button>
+</div>
+<script>
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let b,over,lvl='h',sc={a:0,d:0,c:0};
+const bd=document.getElementById('b'),ms=document.getElementById('m'),cs=[];
+for(let i=0;i<9;i++){const x=document.createElement('button');x.className='c';x.onclick=()=>me(i);bd.appendChild(x);cs.push(x)}
+function win(a){for(const l of L)if(a[l[0]]&&a[l[0]]==a[l[1]]&&a[l[1]]==a[l[2]])return l;return null}
+function mm(a,p){const w=win(a);if(w)return a[w[0]]=='O'?1:-1;if(a.every(v=>v))return 0;let best=p=='O'?-2:2;for(let i=0;i<9;i++)if(!a[i]){a[i]=p;const s=mm(a,p=='O'?'X':'O');a[i]=0;best=p=='O'?Math.max(best,s):Math.min(best,s)}return best}
+function ai(){const e=[];for(let i=0;i<9;i++)if(!b[i])e.push(i);if(lvl=='e'&&Math.random()<.6)return e[Math.random()*e.length|0];let bs=-2,bm=[];for(const i of e){b[i]='O';const s=mm(b,'X');b[i]=0;if(s>bs){bs=s;bm=[i]}else if(s==bs)bm.push(i)}return bm[Math.random()*bm.length|0]}
+function draw(){cs.forEach((x,i)=>{x.textContent=b[i]||'';x.className='c'+(b[i]?' '+b[i]:'')})}
+function end(){const w=win(b);if(w){over=true;w.forEach(i=>cs[i].classList.add('w'));if(b[w[0]]=='X'){sc.a++;ms.textContent='🎉 आप जीत गए!'}else{sc.c++;ms.textContent='कंप्यूटर जीत गया'}}else if(b.every(v=>v)){over=true;sc.d++;ms.textContent='बराबरी रही'}else return false;document.getElementById('a').textContent=sc.a;document.getElementById('d').textContent=sc.d;document.getElementById('c').textContent=sc.c;return true}
+function me(i){if(over||b[i])return;b[i]='X';draw();if(end())return;ms.textContent='कंप्यूटर सोच रहा है…';over=true;setTimeout(()=>{over=false;b[ai()]='O';draw();if(!end())ms.textContent='आपकी बारी'},350)}
+function nw(){b=Array(9).fill(0);over=false;ms.textContent='आपकी बारी';draw()}
+document.getElementById('nw').onclick=nw;
+document.querySelectorAll('.lv button').forEach(x=>x.onclick=()=>{document.querySelectorAll('.lv button').forEach(y=>y.classList.remove('on'));x.classList.add('on');lvl=x.dataset.l;nw()});
+nw();
+</script>
+</body>
+</html>
